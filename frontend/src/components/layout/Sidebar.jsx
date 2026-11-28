@@ -10,7 +10,7 @@ export function Sidebar({ isOpen, onClose }) {
       <NavLink
         key={item.id}
         to={item.path}
-        end={item.path === '/'}
+        end={item.path === '/dashboard'}
         onClick={onClose}
         className={({ isActive }) =>
           `cc-sidebar__link ${isActive ? 'cc-sidebar__link--active' : ''}`

@@ -48,14 +48,14 @@ export function DashboardPage() {
           <Button
             variant="primary"
             icon={ClipboardPlus}
-            onClick={() => navigate('/care-logs')}
+            onClick={() => navigate('/dashboard/care-logs')}
           >
             Add Care Log
           </Button>
           <Button
             variant="secondary"
             icon={CalendarClock}
-            onClick={() => navigate('/schedule')}
+            onClick={() => navigate('/dashboard/schedule')}
           >
             View Schedule
           </Button>
@@ -106,7 +106,7 @@ export function DashboardPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => navigate('/schedule')}
+                onClick={() => navigate('/dashboard/schedule')}
               >
                 All shifts <ArrowRight size={14} />
               </Button>
@@ -142,7 +142,7 @@ export function DashboardPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => navigate('/care-logs')}
+                onClick={() => navigate('/dashboard/care-logs')}
               >
                 View logs <ArrowRight size={14} />
               </Button>
@@ -179,7 +179,7 @@ export function DashboardPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => navigate('/medications')}
+                onClick={() => navigate('/dashboard/medications')}
               >
                 Manage
               </Button>
@@ -219,7 +219,7 @@ export function DashboardPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => navigate('/care-recipients')}
+                onClick={() => navigate('/dashboard/care-recipients')}
               >
                 Profiles
               </Button>

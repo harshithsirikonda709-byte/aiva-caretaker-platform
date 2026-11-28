@@ -15,8 +15,8 @@ export function Header({ onMenuToggle }) {
 
   const currentNav =
     ALL_NAV_ITEMS.find((item) =>
-      item.path === '/'
-        ? location.pathname === '/'
+      item.path === '/dashboard'
+        ? location.pathname === '/dashboard'
         : location.pathname.startsWith(item.path),
     ) || ALL_NAV_ITEMS[0];
 
@@ -56,7 +56,7 @@ export function Header({ onMenuToggle }) {
           size="sm"
           icon={Plus}
           className="cc-header__quick-btn"
-          onClick={() => navigate('/care-logs')}
+          onClick={() => navigate('/dashboard/care-logs')}
         >
           Quick Log
         </Button>
@@ -66,7 +66,7 @@ export function Header({ onMenuToggle }) {
           className="cc-header__icon-btn"
           aria-label="Notifications"
           title="2 upcoming reminders"
-          onClick={() => navigate('/medications')}
+          onClick={() => navigate('/dashboard/medications')}
         >
           <Bell size={18} />
           <span className="cc-header__notif-dot" aria-hidden="true" />

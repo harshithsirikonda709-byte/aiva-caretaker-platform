@@ -5,5 +5,6 @@ export { Card } from './common/Card';
 export { EmptyState } from './common/EmptyState';
 export { Input } from './common/Input';
 export { Modal } from './common/Modal';
+export { PasswordInput } from './common/PasswordInput';
 export { StatCard } from './common/StatCard';
 export { AppLayout } from './layout/AppLayout';
