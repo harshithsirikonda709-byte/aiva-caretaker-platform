@@ -1,0 +1,66 @@
+.cc-med-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cc-med-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cc-med-card__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cc-med-card__name {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.cc-med-card__recipient {
+  margin-top: 0.2rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.cc-med-card__instructions {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-hover);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.cc-med-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.cc-med-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.cc-med-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cc-med-card__meta svg {
+  color: var(--color-primary-700);
+}

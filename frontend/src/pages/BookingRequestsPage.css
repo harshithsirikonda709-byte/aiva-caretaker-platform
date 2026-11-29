@@ -1,0 +1,119 @@
+.br-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.br-header p {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.br-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.br-filter {
+  padding: 0.45rem 0.8rem;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.br-filter--active {
+  color: var(--color-primary-800);
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-300);
+}
+
+.br-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.br-booking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-bg-hover);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.br-booking__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.br-booking__header h2 {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.br-booking__header p {
+  margin-top: 0.2rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.br-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.br-details dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.br-details dd {
+  margin-top: 0.15rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.br-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.br-next-step,
+.br-error {
+  font-size: var(--text-sm);
+}
+
+.br-next-step {
+  color: var(--color-text-secondary);
+}
+
+.br-error {
+  margin-bottom: var(--space-3);
+  color: var(--color-danger-text);
+}
+
+@media (max-width: 640px) {
+  .br-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

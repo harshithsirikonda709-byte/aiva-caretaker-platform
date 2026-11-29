@@ -1,0 +1,35 @@
+.cc-shell {
+  min-height: 100vh;
+  display: flex;
+  background-color: var(--color-bg-canvas);
+}
+
+.cc-shell__main-column {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.cc-shell__content {
+  flex: 1;
+  padding: var(--space-6);
+}
+
+.cc-shell__container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .cc-shell__main-column {
+    margin-left: 0;
+  }
+
+  .cc-shell__content {
+    padding: var(--space-5) var(--space-4);
+  }
+}
