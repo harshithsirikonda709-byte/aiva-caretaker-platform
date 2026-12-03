@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarDays, Check, X } from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '../components';
 import {
   BOOKING_STATUSES,
   formatBookingDate,
+  getCaretakerBookings,
   getBookingStatusLabel,
   getBookingStatusVariant,
-  readBookingRequests,
   updateBookingRequestStatus,
 } from '../services/bookingService';
 import './BookingRequestsPage.css';
@@ -17,37 +17,42 @@ function formatCurrency(amount) {
   return `₹${amount.toLocaleString('en-IN')}`;
 }
 
-function getInitialBookingState() {
-  try {
-    return { bookings: readBookingRequests(), error: '' };
-  } catch (error) {
-    return {
-      bookings: [],
-      error:
-        error instanceof Error
-          ? error.message
-          : 'Unable to load booking requests.',
-    };
-  }
-}
-
 export function BookingRequestsPage() {
-  const [initialState] = useState(getInitialBookingState);
-  const [bookings, setBookings] = useState(initialState.bookings);
+  const [bookings, setBookings] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
-  const [loadError] = useState(initialState.error);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const updateStatus = (id, status) => {
+  const loadBookings = async () => {
     try {
-      setBookings(updateBookingRequestStatus(id, status));
-      setActionError('');
+      const result = await getCaretakerBookings({ page: 1, pageSize: 100 });
+      setBookings(result.bookings);
+      setLoadError('');
     } catch (error) {
-      setActionError(
-        error instanceof Error
-          ? error.message
-          : 'Unable to update the booking status.',
+      setLoadError(error.message || 'Unable to load booking requests.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadBookings();
+  }, []);
+
+  const updateStatus = async (id, status) => {
+    setIsUpdating(true);
+    setActionError('');
+    try {
+      const updatedBooking = await updateBookingRequestStatus(id, status);
+      setBookings((current) =>
+        current.map((booking) => booking.id === id ? updatedBooking : booking),
       );
+    } catch (error) {
+      setActionError(error.message || 'Unable to update the booking status.');
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -68,12 +73,24 @@ export function BookingRequestsPage() {
 
       <Card
         title="Caretaker review"
-        subtitle="Accept a request to let the student confirm it, or reject it."
+        subtitle="Accept or reject incoming student package bookings."
       >
-        {loadError ? (
-          <p className="br-error" role="alert">
-            {loadError}
-          </p>
+        {loading ? (
+          <p role="status">Loading booking requests...</p>
+        ) : loadError ? (
+          <div>
+            <p className="br-error" role="alert">{loadError}</p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setLoading(true);
+                loadBookings();
+              }}
+            >
+              Retry
+            </Button>
+          </div>
         ) : (
           <>
             <div className="br-filters" role="group" aria-label="Filter bookings">
@@ -114,7 +131,7 @@ export function BookingRequestsPage() {
                   <article className="br-booking" key={booking.id}>
                     <div className="br-booking__header">
                       <div>
-                        <h2>{booking.caretakerName}</h2>
+                        <h2>{booking.studentName || 'Student'}</h2>
                         <p>
                           {booking.packageName} · {booking.durationMonths}{' '}
                           {booking.durationMonths === 1 ? 'month' : 'months'}
@@ -144,6 +161,7 @@ export function BookingRequestsPage() {
                           variant="primary"
                           size="sm"
                           icon={Check}
+                          disabled={isUpdating}
                           onClick={() => updateStatus(booking.id, 'accepted')}
                         >
                           Accept
@@ -152,6 +170,7 @@ export function BookingRequestsPage() {
                           variant="secondary"
                           size="sm"
                           icon={X}
+                          disabled={isUpdating}
                           onClick={() => updateStatus(booking.id, 'rejected')}
                         >
                           Reject
@@ -160,12 +179,7 @@ export function BookingRequestsPage() {
                     )}
                     {booking.status === 'accepted' && (
                       <p className="br-next-step">
-                        Waiting for the student to confirm this booking.
-                      </p>
-                    )}
-                    {booking.status === 'confirmed' && (
-                      <p className="br-next-step">
-                        Confirmed by the student. No payment has been collected.
+                        Accepted. No payment is processed through this platform.
                       </p>
                     )}
                   </article>

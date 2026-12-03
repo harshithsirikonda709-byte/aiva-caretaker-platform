@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, EmptyState } from '../components';
-import { CARETAKERS_DIRECTORY } from '../data/caretakersDirectory';
+import { caretakerService } from '../services/caretakerService';
 import './ExploreCaretakersPage.css';
 
 const LOCATIONS = [
@@ -57,6 +57,10 @@ const SORT_OPTIONS = [
 
 export function ExploreCaretakersPage() {
   const navigate = useNavigate();
+  const [caretakers, setCaretakers] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState('All');
   const [language, setLanguage] = useState('All');
@@ -64,6 +68,52 @@ export function ExploreCaretakersPage() {
   const [availability, setAvailability] = useState('All');
   const [minExperience, setMinExperience] = useState('0');
   const [sortBy, setSortBy] = useState('recommended');
+
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      setLoadError('');
+      const locationValue =
+        location === 'All'
+          ? undefined
+          : location === 'Pune, Maharashtra'
+            ? 'Pune'
+            : location === 'Bangalore, Karnataka'
+              ? 'Bangalore'
+              : location === 'Chennai, Tamil Nadu'
+                ? 'Chennai'
+                : location;
+      try {
+        const result = await caretakerService.search({
+          search: search.trim() || undefined,
+          location: locationValue,
+          language: language === 'All' ? undefined : language,
+          budget: budget === 'all' ? undefined : budget,
+          availability: availability === 'All' ? undefined : availability,
+          minExperience: minExperience === '0' ? undefined : minExperience,
+          sort: sortBy,
+          page: 1,
+          pageSize: 12,
+        });
+        if (active) {
+          setCaretakers(result.caretakers);
+          setPagination(result.pagination);
+        }
+      } catch (error) {
+        if (active) {
+          setLoadError(error.message || 'Unable to load caretaker profiles.');
+          setCaretakers([]);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, 250);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [search, location, language, budget, availability, minExperience, sortBy]);
 
   const resetFilters = () => {
     setSearch('');
@@ -75,54 +125,7 @@ export function ExploreCaretakersPage() {
     setSortBy('recommended');
   };
 
-  const filteredCaretakers = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    const list = CARETAKERS_DIRECTORY.filter((ct) => {
-      const matchesQuery =
-        !query ||
-        ct.name.toLowerCase().includes(query) ||
-        ct.headline.toLowerCase().includes(query) ||
-        ct.location.toLowerCase().includes(query) ||
-        ct.neighborhood.toLowerCase().includes(query) ||
-        ct.languages.some((l) => l.toLowerCase().includes(query));
-
-      const matchesLocation = location === 'All' || ct.location === location;
-      const matchesLanguage =
-        language === 'All' || ct.languages.includes(language);
-      const matchesAvailability =
-        availability === 'All' || ct.availability === availability;
-      const matchesExperience =
-        ct.experienceYears >= Number(minExperience || 0);
-
-      let matchesBudget = true;
-      if (budget === 'under-2500') matchesBudget = ct.startingPrice < 2500;
-      else if (budget === '2500-3500')
-        matchesBudget = ct.startingPrice >= 2500 && ct.startingPrice <= 3500;
-      else if (budget === 'over-3500') matchesBudget = ct.startingPrice > 3500;
-
-      return (
-        matchesQuery &&
-        matchesLocation &&
-        matchesLanguage &&
-        matchesAvailability &&
-        matchesExperience &&
-        matchesBudget
-      );
-    });
-
-    const sorted = [...list];
-    if (sortBy === 'rating-desc') {
-      sorted.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
-    } else if (sortBy === 'price-asc') {
-      sorted.sort((a, b) => a.startingPrice - b.startingPrice);
-    } else if (sortBy === 'price-desc') {
-      sorted.sort((a, b) => b.startingPrice - a.startingPrice);
-    } else if (sortBy === 'exp-desc') {
-      sorted.sort((a, b) => b.experienceYears - a.experienceYears);
-    }
-    return sorted;
-  }, [search, location, language, budget, availability, minExperience, sortBy]);
+  const filteredCaretakers = caretakers;
 
   return (
     <div className="page-section">
@@ -136,7 +139,7 @@ export function ExploreCaretakersPage() {
         </div>
         <div className="page-header__actions">
           <Badge variant="primary" dot>
-            {filteredCaretakers.length} Verified Companions
+            {pagination?.total ?? filteredCaretakers.length} Verified Companions
           </Badge>
         </div>
       </div>
@@ -271,7 +274,15 @@ export function ExploreCaretakersPage() {
       </section>
 
       {/* ─── Results Grid ─── */}
-      {filteredCaretakers.length === 0 ? (
+      {loading ? (
+        <p role="status">Loading verified caretakers...</p>
+      ) : loadError ? (
+        <EmptyState
+          icon={Search}
+          title="Unable to load caretakers"
+          description={loadError}
+        />
+      ) : filteredCaretakers.length === 0 ? (
         <EmptyState
           icon={Search}
           title="No caretakers match these filters"

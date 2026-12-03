@@ -1,0 +1,7 @@
+ALTER TABLE "caretaker_profiles"
+ADD COLUMN "photoKey" TEXT,
+ADD COLUMN "country" TEXT,
+ADD COLUMN "languages" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN "skills" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN "qualifications" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN "monthlyPrices" JSONB;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   CalendarDays,
@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Input } from '../components';
-import { CARETAKERS_DIRECTORY } from '../data/caretakersDirectory';
+import { caretakerService } from '../services/caretakerService';
 import {
   createBookingRequest,
   formatBookingDate,
@@ -52,28 +52,60 @@ export function CaretakerPackageSelectionPage() {
   const { caretakerId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const caretaker = CARETAKERS_DIRECTORY.find((item) => item.id === caretakerId);
   const requestedPackageId = searchParams.get('packageId');
-  const initialPackage =
-    caretaker?.packages.find((item) => item.id === requestedPackageId) ||
-    caretaker?.packages.find((item) => item.popular) ||
-    caretaker?.packages[0];
+  const [caretaker, setCaretaker] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const today = getLocalDateString();
-  const [selectedPackageId, setSelectedPackageId] = useState(
-    initialPackage?.id || '',
-  );
+  const [selectedPackageId, setSelectedPackageId] = useState('');
   const [duration, setDuration] = useState(1);
   const [startDate, setStartDate] = useState(today);
   const [submittedBooking, setSubmittedBooking] = useState(null);
   const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+    caretakerService
+      .getById(caretakerId)
+      .then(({ caretaker: result }) => {
+        if (!active) return;
+        setCaretaker(result);
+        setSelectedPackageId(
+          result.packages.find((item) => item.id === requestedPackageId)?.id ||
+            result.packages.find((item) => item.popular)?.id ||
+            result.packages[0]?.id ||
+            '',
+        );
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message || 'Unable to load this package.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [caretakerId, requestedPackageId]);
+
+  const initialPackage =
+    caretaker?.packages.find((item) => item.id === requestedPackageId) ||
+    caretaker?.packages.find((item) => item.popular) ||
+    caretaker?.packages[0];
+
+  if (loading) {
+    return <div className="page-section" role="status">Loading packages...</div>;
+  }
   if (!caretaker || !initialPackage) {
     return (
       <div className="page-section">
         <EmptyState
           icon={ShieldCheck}
           title="Caretaker package not found"
-          description="The caretaker or package you selected may no longer be available."
+          description={loadError || 'The caretaker or package may no longer be available.'}
           action={
             <Button
               variant="primary"
@@ -90,36 +122,30 @@ export function CaretakerPackageSelectionPage() {
 
   const selectedPackage =
     caretaker.packages.find((item) => item.id === selectedPackageId) ||
-    initialPackage;
+    caretaker.packages[0];
   const totalPrice = selectedPackage.price * duration;
   const endDate = addMonthsToDate(startDate, duration);
   const preferredDay = searchParams.get('day');
   const preferredSlot = searchParams.get('slot');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setIsSubmitting(true);
+    setSubmitError('');
     try {
-      const booking = createBookingRequest({
+      const booking = await createBookingRequest({
         caretakerId: caretaker.id,
-        caretakerName: caretaker.name,
         packageId: selectedPackage.id,
-        packageName: selectedPackage.name,
         durationMonths: duration,
         startDate,
-        endDate,
-        monthlyPrice: selectedPackage.price,
-        estimatedTotal: totalPrice,
         preferredDay,
         preferredSlot,
       });
       setSubmittedBooking(booking);
-      setSubmitError('');
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : 'Unable to save the booking request.',
-      );
+      setSubmitError(error.message || 'Unable to send the booking request.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -351,8 +377,9 @@ export function CaretakerPackageSelectionPage() {
                 size="lg"
                 fullWidth
                 icon={Sparkles}
+                disabled={isSubmitting}
               >
-                Send Booking Request
+                {isSubmitting ? 'Sending request...' : 'Send Booking Request'}
               </Button>
             </div>
           </Card>

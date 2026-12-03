@@ -8,8 +8,8 @@
   gap: var(--space-4);
   height: var(--header-height);
   padding: 0 var(--space-6);
-  background-color: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
+  background-color: rgba(244, 244, 239, 0.94);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
@@ -45,6 +45,7 @@
 .cc-header__page-title {
   font-size: var(--text-base);
   font-weight: 700;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -83,7 +84,7 @@
   height: 2.25rem;
   padding: 0 0.75rem 0 2.25rem;
   font-size: var(--text-sm);
-  background-color: var(--color-bg-subtle);
+  background-color: #ebece5;
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   transition: all var(--transition-fast);
@@ -93,7 +94,7 @@
   outline: none;
   background-color: var(--color-bg-surface);
   border-color: var(--color-primary-600);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  box-shadow: 0 0 0 3px rgba(47, 113, 87, 0.12);
 }
 
 .cc-header__icon-btn {
@@ -103,7 +104,7 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   border: 1px solid var(--color-border-subtle);
   background-color: var(--color-bg-surface);

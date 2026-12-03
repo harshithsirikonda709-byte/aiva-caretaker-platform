@@ -31,7 +31,7 @@
   color: var(--color-text-primary);
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   transition:
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
@@ -56,7 +56,7 @@
 .cc-field__control:focus {
   outline: none;
   border-color: var(--color-primary-600);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+  box-shadow: 0 0 0 3px rgba(47, 113, 87, 0.12);
 }
 
 .cc-field__control--error {

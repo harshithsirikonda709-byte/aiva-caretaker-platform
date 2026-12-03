@@ -1,9 +1,29 @@
 import { NavLink } from 'react-router-dom';
 import { HeartPulse, ShieldCheck, X } from 'lucide-react';
 import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from '../../constants/navigation';
+import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
 
 export function Sidebar({ isOpen, onClose }) {
+  const { user } = useAuth();
+  const primaryItems =
+    user?.role === 'STUDENT'
+      ? PRIMARY_NAV_ITEMS.filter((item) =>
+          ['student-dashboard', 'explore-caretakers'].includes(item.id),
+        )
+      : user?.role === 'CARETAKER'
+        ? PRIMARY_NAV_ITEMS.filter(
+            (item) =>
+              !['student-dashboard', 'explore-caretakers'].includes(item.id),
+          )
+        : [];
+  const secondaryItems =
+    user?.role === 'ADMIN'
+      ? SECONDARY_NAV_ITEMS.filter((item) => item.id === 'admin')
+      : user?.role === 'CARETAKER'
+        ? SECONDARY_NAV_ITEMS.filter((item) => item.id === 'settings')
+        : [];
+
   const renderNavLink = (item) => {
     const Icon = item.icon;
     return (
@@ -61,14 +81,14 @@ export function Sidebar({ isOpen, onClose }) {
           <div className="cc-sidebar__group">
             <span className="cc-sidebar__group-label">Care Hub</span>
             <div className="cc-sidebar__links">
-              {PRIMARY_NAV_ITEMS.map(renderNavLink)}
+              {primaryItems.map(renderNavLink)}
             </div>
           </div>
 
           <div className="cc-sidebar__group">
             <span className="cc-sidebar__group-label">Workspace</span>
             <div className="cc-sidebar__links">
-              {SECONDARY_NAV_ITEMS.map(renderNavLink)}
+              {secondaryItems.map(renderNavLink)}
             </div>
           </div>
         </nav>
@@ -77,10 +97,10 @@ export function Sidebar({ isOpen, onClose }) {
           <div className="cc-sidebar__status-card">
             <div className="cc-sidebar__status-head">
               <ShieldCheck size={16} aria-hidden="true" />
-              <span>Frontend Ready</span>
+              <span>CareCircle workspace</span>
             </div>
             <p className="cc-sidebar__status-copy">
-              Axios client configured. Running with local preview data until backend APIs connect.
+              Your care plans, people, and daily updates in one place.
             </p>
           </div>
         </div>

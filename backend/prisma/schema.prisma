@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STUDENT
+  CARETAKER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum CaretakerVerificationStatus {
+  PENDING
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+  NEEDS_INFO
+}
+
+enum CaretakerDocumentType {
+  GOVERNMENT_ID
+  BACKGROUND_CHECK
+  CERTIFICATION
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ComplaintPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  passwordHash     String
+  role             UserRole
+  isActive         Boolean           @default(true)
+  tokenVersion     Int               @default(0)
+  studentProfile   StudentProfile?
+  caretakerProfile CaretakerProfile?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+model StudentProfile {
+  id                    String      @id @default(cuid())
+  userId                String      @unique
+  phone                 String?
+  college               String?
+  university            String?
+  city                  String?
+  country               String?
+  language              String?
+  budget                Decimal?    @db.Decimal(10, 2)
+  preferences           Json?
+  course                String?
+  yearOfStudy           Int?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  address               String?
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings              Booking[]   @relation("StudentBookings")
+  reviews               Review[]    @relation("StudentReviews")
+  complaints            Complaint[] @relation("StudentComplaints")
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  @@index([college])
+  @@map("student_profiles")
+}
+
+model CaretakerProfile {
+  id                 String                      @id @default(cuid())
+  userId             String                      @unique
+  photoKey           String?
+  phone              String?
+  headline           String?
+  bio                String?
+  city               String
+  country            String?
+  neighborhood       String?
+  experienceYears    Int                         @default(0)
+  languages          String[]                    @default([])
+  skills             String[]                    @default([])
+  qualifications     String[]                    @default([])
+  monthlyPrices      Json?
+  startingPrice      Decimal?                    @db.Decimal(10, 2)
+  verificationStatus CaretakerVerificationStatus @default(PENDING)
+  user               User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents          CaretakerDocument[]
+  availability       Availability[]
+  availabilityDates  AvailabilityDate[]
+  bookings           Booking[]                   @relation("CaretakerBookings")
+  reviews            Review[]                    @relation("CaretakerReviews")
+  complaints         Complaint[]                 @relation("CaretakerComplaints")
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+
+  @@index([city, verificationStatus])
+  @@index([verificationStatus, startingPrice, experienceYears])
+  @@map("caretaker_profiles")
+}
+
+model CaretakerDocument {
+  id                 String                @id @default(cuid())
+  caretakerProfileId String
+  type               CaretakerDocumentType
+  originalFileName   String
+  storageKey         String                @unique
+  mimeType           String
+  status             DocumentStatus        @default(PENDING)
+  reviewedAt         DateTime?
+  caretakerProfile   CaretakerProfile      @relation(fields: [caretakerProfileId], references: [id], onDelete: Cascade)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  @@index([caretakerProfileId, status])
+  @@map("caretaker_documents")
+}
+
+model Booking {
+  id                  String           @id @default(cuid())
+  studentProfileId    String
+  caretakerProfileId  String
+  packageName         String
+  durationMonths      Int
+  startDate           DateTime         @db.Date
+  endDate             DateTime         @db.Date
+  preferredDay        String?
+  preferredSlot       String?
+  monthlyPrice        Decimal          @db.Decimal(10, 2)
+  estimatedTotalPrice Decimal          @db.Decimal(10, 2)
+  status              BookingStatus    @default(PENDING)
+  student             StudentProfile   @relation("StudentBookings", fields: [studentProfileId], references: [id], onDelete: Restrict)
+  caretaker           CaretakerProfile @relation("CaretakerBookings", fields: [caretakerProfileId], references: [id], onDelete: Restrict)
+  review              Review?
+  complaints          Complaint[]
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([studentProfileId, createdAt])
+  @@index([caretakerProfileId, status, startDate])
+  @@index([status, createdAt])
+  @@map("bookings")
+}
+
+model Review {
+  id                 String           @id @default(cuid())
+  bookingId          String           @unique
+  studentProfileId   String
+  caretakerProfileId String
+  rating             Int
+  comment            String?
+  isVisible          Boolean          @default(true)
+  booking            Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  student            StudentProfile   @relation("StudentReviews", fields: [studentProfileId], references: [id], onDelete: Restrict)
+  caretaker          CaretakerProfile @relation("CaretakerReviews", fields: [caretakerProfileId], references: [id], onDelete: Restrict)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([caretakerProfileId, isVisible, createdAt])
+  @@index([studentProfileId, createdAt])
+  @@map("reviews")
+}
+
+model Availability {
+  id                 String           @id @default(cuid())
+  caretakerProfileId String
+  weekday            Weekday
+  startTime          DateTime         @db.Time(0)
+  endTime            DateTime         @db.Time(0)
+  isActive           Boolean          @default(true)
+  caretakerProfile   CaretakerProfile @relation(fields: [caretakerProfileId], references: [id], onDelete: Cascade)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([caretakerProfileId, weekday, startTime])
+  @@index([weekday, isActive])
+  @@map("availability")
+}
+
+model AvailabilityDate {
+  id                 String           @id @default(cuid())
+  caretakerProfileId String
+  startDate          DateTime         @db.Date
+  endDate            DateTime         @db.Date
+  caretakerProfile   CaretakerProfile @relation(fields: [caretakerProfileId], references: [id], onDelete: Cascade)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([caretakerProfileId, startDate, endDate])
+  @@map("availability_dates")
+}
+
+model Complaint {
+  id                 String            @id @default(cuid())
+  studentProfileId   String
+  caretakerProfileId String?
+  bookingId          String?
+  subject            String
+  description        String
+  status             ComplaintStatus   @default(OPEN)
+  priority           ComplaintPriority @default(NORMAL)
+  adminNotes         String?
+  student            StudentProfile    @relation("StudentComplaints", fields: [studentProfileId], references: [id], onDelete: Restrict)
+  caretaker          CaretakerProfile? @relation("CaretakerComplaints", fields: [caretakerProfileId], references: [id], onDelete: SetNull)
+  booking            Booking?          @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([status, priority, createdAt])
+  @@index([studentProfileId, createdAt])
+  @@index([caretakerProfileId, createdAt])
+  @@map("complaints")
+}

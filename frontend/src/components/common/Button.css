@@ -49,12 +49,13 @@
 .cc-btn--primary {
   background-color: var(--color-primary-700);
   color: var(--color-text-inverse);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 .cc-btn--primary:hover:not(:disabled) {
   background-color: var(--color-primary-800);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
+  transform: translateY(-1px);
 }
 
 .cc-btn--secondary {
@@ -72,7 +73,7 @@
 .cc-btn--soft {
   background-color: var(--color-primary-50);
   color: var(--color-primary-800);
-  border-color: var(--color-primary-200);
+  border-color: transparent;
 }
 
 .cc-btn--soft:hover:not(:disabled) {

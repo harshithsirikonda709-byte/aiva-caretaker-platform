@@ -1,0 +1,200 @@
+import { Router } from 'express';
+import {
+  createAvailability,
+  createAvailabilityDate,
+  createProfile,
+  deleteAvailability,
+  deleteAvailabilityDate,
+  deletePhoto,
+  deleteProfile,
+  downloadDocument,
+  getAvailability,
+  getAvailabilityDates,
+  getProfile,
+  updateAvailability,
+  updateAvailabilityDate,
+  updateProfile,
+  uploadDocument,
+  uploadPhoto,
+} from '../controllers/caretaker.controller.js';
+import {
+  acceptBooking,
+  completeBooking,
+  listCaretakerBookings,
+  rejectBooking,
+} from '../controllers/booking.controller.js';
+import {
+  getCaretaker,
+  listCaretakers,
+} from '../controllers/caretaker-directory.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { requireRole } from '../middleware/require-role.js';
+import { upload } from '../middleware/upload.js';
+import { validateRequest } from '../middleware/validate-request.js';
+import {
+  availabilityCreateSchema,
+  availabilityDateCreateSchema,
+  availabilityDateIdParamsSchema,
+  availabilityDateUpdateSchema,
+  availabilityIdParamsSchema,
+  availabilityUpdateRequestSchema,
+  caretakerProfileCreateSchema,
+  caretakerProfileUpdateSchema,
+  documentIdParamsSchema,
+  documentUploadSchema,
+  publicCaretakerIdParamsSchema,
+  publicCaretakerListQuerySchema,
+} from '../validators/caretaker.validators.js';
+import {
+  bookingIdParamsSchema,
+  bookingListQuerySchema,
+} from '../validators/booking.validators.js';
+
+export const caretakerRouter = Router();
+
+caretakerRouter.get(
+  '/',
+  validateRequest(publicCaretakerListQuerySchema),
+  listCaretakers,
+);
+caretakerRouter.post(
+  '/profile',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(caretakerProfileCreateSchema),
+  createProfile,
+);
+caretakerRouter.get(
+  '/profile',
+  authenticate,
+  requireRole('CARETAKER'),
+  getProfile,
+);
+caretakerRouter.put(
+  '/profile',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(caretakerProfileUpdateSchema),
+  updateProfile,
+);
+caretakerRouter.delete(
+  '/profile',
+  authenticate,
+  requireRole('CARETAKER'),
+  deleteProfile,
+);
+caretakerRouter.post(
+  '/profile/photo',
+  authenticate,
+  requireRole('CARETAKER'),
+  upload.single('file'),
+  uploadPhoto,
+);
+caretakerRouter.delete(
+  '/profile/photo',
+  authenticate,
+  requireRole('CARETAKER'),
+  deletePhoto,
+);
+caretakerRouter.post(
+  '/documents',
+  authenticate,
+  requireRole('CARETAKER'),
+  upload.single('file'),
+  validateRequest(documentUploadSchema),
+  uploadDocument,
+);
+caretakerRouter.get(
+  '/documents/:documentId/file',
+  authenticate,
+  requireRole('CARETAKER', 'ADMIN'),
+  validateRequest(documentIdParamsSchema),
+  downloadDocument,
+);
+caretakerRouter.get(
+  '/availability',
+  authenticate,
+  requireRole('CARETAKER'),
+  getAvailability,
+);
+caretakerRouter.post(
+  '/availability',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(availabilityCreateSchema),
+  createAvailability,
+);
+caretakerRouter.put(
+  '/availability/:availabilityId',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(availabilityUpdateRequestSchema),
+  updateAvailability,
+);
+caretakerRouter.delete(
+  '/availability/:availabilityId',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(availabilityIdParamsSchema),
+  deleteAvailability,
+);
+caretakerRouter.get(
+  '/availability/dates',
+  authenticate,
+  requireRole('CARETAKER'),
+  getAvailabilityDates,
+);
+caretakerRouter.post(
+  '/availability/dates',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(availabilityDateCreateSchema),
+  createAvailabilityDate,
+);
+caretakerRouter.put(
+  '/availability/dates/:availabilityDateId',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(availabilityDateUpdateSchema),
+  updateAvailabilityDate,
+);
+caretakerRouter.delete(
+  '/availability/dates/:availabilityDateId',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(availabilityDateIdParamsSchema),
+  deleteAvailabilityDate,
+);
+caretakerRouter.get(
+  '/bookings',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(bookingListQuerySchema),
+  listCaretakerBookings,
+);
+caretakerRouter.patch(
+  '/bookings/:bookingId/accept',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(bookingIdParamsSchema),
+  acceptBooking,
+);
+caretakerRouter.patch(
+  '/bookings/:bookingId/reject',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(bookingIdParamsSchema),
+  rejectBooking,
+);
+caretakerRouter.patch(
+  '/bookings/:bookingId/complete',
+  authenticate,
+  requireRole('CARETAKER'),
+  validateRequest(bookingIdParamsSchema),
+  completeBooking,
+);
+caretakerRouter.get(
+  '/:caretakerId',
+  validateRequest(publicCaretakerIdParamsSchema),
+  getCaretaker,
+);

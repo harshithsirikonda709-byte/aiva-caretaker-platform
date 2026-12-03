@@ -12,12 +12,14 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, PasswordInput } from '../components';
 import { AuthLayout } from '../components/layout/AuthLayout';
+import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+\d\s()-]{10,15}$/;
 
 export function CaretakerRegisterPage() {
   const navigate = useNavigate();
+  const { registerCaretaker } = useAuth();
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -32,6 +34,8 @@ export function CaretakerRegisterPage() {
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -75,16 +79,34 @@ export function CaretakerRegisterPage() {
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
+    setSubmitError('');
     if (Object.keys(nextErrors).length > 0) return;
 
-    setSubmitted(true);
-    window.setTimeout(() => {
-      navigate('/dashboard');
-    }, 900);
+    setIsSubmitting(true);
+    try {
+      await registerCaretaker({
+        name: form.fullName,
+        email: form.email,
+        password: form.password,
+        phone: form.phone,
+        city: form.city,
+        headline: form.specialty,
+        bio: form.bio,
+        experienceYears: Number(form.experienceYears),
+      });
+      setSubmitted(true);
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      setSubmitError(
+        error.message || 'Unable to submit your application. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -135,6 +157,11 @@ export function CaretakerRegisterPage() {
       {submitted && (
         <div className="auth-success-banner">
           Application submitted! Redirecting to CareCircle Caretaker Hub...
+        </div>
+      )}
+      {submitError && (
+        <div className="auth-error-banner" role="alert">
+          {submitError}
         </div>
       )}
 
@@ -255,8 +282,15 @@ export function CaretakerRegisterPage() {
           )}
         </div>
 
-        <Button type="submit" variant="primary" size="lg" fullWidth icon={ShieldCheck}>
-          Submit Caretaker Application
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          icon={ShieldCheck}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Submitting application...' : 'Submit Caretaker Application'}
         </Button>
       </form>
 
