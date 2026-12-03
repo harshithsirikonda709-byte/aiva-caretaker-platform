@@ -6,13 +6,12 @@
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .cc-stat:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border-default);
 }
 
 .cc-stat__top {
@@ -61,7 +60,7 @@
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
   color: var(--color-text-primary);
 }
 

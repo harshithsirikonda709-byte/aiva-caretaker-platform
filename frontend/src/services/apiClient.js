@@ -3,11 +3,6 @@ import { env } from '../config/env';
 
 const AUTH_STORAGE_KEY = 'carecircle_auth_token';
 
-/**
- * Shared Axios instance for all CareCircle backend requests.
- * Backend endpoints are not implemented yet; service layers can
- * gracefully fall back to local UI preview data until connected.
- */
 const apiClient = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: env.apiTimeout,
@@ -35,14 +30,19 @@ apiClient.interceptors.response.use(
       status: error.response?.status ?? 0,
       code: error.code || 'API_ERROR',
       message:
+        error.response?.data?.error?.message ||
         error.response?.data?.message ||
         error.message ||
         'Unable to reach the CareCircle server.',
-      details: error.response?.data?.errors ?? null,
+      details:
+        error.response?.data?.error?.details ??
+        error.response?.data?.errors ??
+        null,
     };
 
     if (normalizedError.status === 401) {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.dispatchEvent(new Event('carecircle:unauthorized'));
     }
 
     return Promise.reject(normalizedError);
@@ -55,6 +55,10 @@ export function setAuthToken(token) {
   } else {
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
   }
+}
+
+export function getAuthToken() {
+  return window.localStorage.getItem(AUTH_STORAGE_KEY);
 }
 
 export default apiClient;

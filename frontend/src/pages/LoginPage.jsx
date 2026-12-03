@@ -1,13 +1,21 @@
 import { useState } from 'react';
-import { GraduationCap, HeartHandshake, LogIn, Mail } from 'lucide-react';
+import {
+  GraduationCap,
+  HeartHandshake,
+  LogIn,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, PasswordInput } from '../components';
 import { AuthLayout } from '../components/layout/AuthLayout';
+import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [role, setRole] = useState('student');
   const [form, setForm] = useState({
     email: '',
@@ -16,6 +24,8 @@ export function LoginPage() {
   });
   const [errors, setErrors] = useState({});
   const [formMessage, setFormMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
 
   const validate = () => {
     const nextErrors = {};
@@ -33,7 +43,7 @@ export function LoginPage() {
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -41,12 +51,28 @@ export function LoginPage() {
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    navigate(role === 'student' ? '/student-dashboard' : '/dashboard');
+    setIsSubmitting(true);
+    try {
+      const user = await login({
+        email: form.email.trim(),
+        password: form.password,
+      });
+      const destinations = {
+        STUDENT: '/student-dashboard',
+        CARETAKER: '/dashboard',
+        ADMIN: '/admin',
+      };
+      navigate(destinations[user.role] || '/', { replace: true });
+    } catch (error) {
+      setFormMessage(error.message || 'Unable to sign in. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <AuthLayout
-      title={role === 'student' ? 'Student Login' : 'Caretaker Login'}
+      title={`${roleLabel} Login`}
       subtitle="Sign in to manage your CareCircle bookings, check-ins, and messages."
       highlightTitle="Welcome back to your trusted circle."
       highlightDesc="Whether you are studying away from home or supporting students in your neighborhood, everything you need is one sign-in away."
@@ -73,6 +99,21 @@ export function LoginPage() {
               <span className="auth-role-btn__meta">
                 <strong>Student</strong>
                 <small>Find & book care</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === 'admin'}
+              className={`auth-role-btn ${role === 'admin' ? 'auth-role-btn--active' : ''}`}
+              onClick={() => setRole('admin')}
+            >
+              <span className="auth-role-btn__icon">
+                <ShieldCheck size={17} />
+              </span>
+              <span className="auth-role-btn__meta">
+                <strong>Admin</strong>
+                <small>Manage CareCircle</small>
               </span>
             </button>
 
@@ -135,8 +176,17 @@ export function LoginPage() {
           </Link>
         </div>
 
-        <Button type="submit" variant="primary" size="lg" fullWidth icon={LogIn}>
-          Sign In as {role === 'student' ? 'Student' : 'Caretaker'}
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          icon={LogIn}
+          disabled={isSubmitting}
+        >
+          {isSubmitting
+            ? 'Signing in…'
+            : `Sign In as ${roleLabel}`}
         </Button>
       </form>
 

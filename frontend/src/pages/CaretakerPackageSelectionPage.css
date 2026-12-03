@@ -57,7 +57,7 @@
 .cps-package--selected {
   background-color: var(--color-primary-50);
   border-color: var(--color-primary-600);
-  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+  box-shadow: 0 0 0 2px rgba(47, 113, 87, 0.12);
 }
 
 .cps-package__head,

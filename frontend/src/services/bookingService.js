@@ -1,18 +1,24 @@
-const BOOKINGS_STORAGE_KEY = 'carecircle_booking_requests';
-
-const STATUS_TRANSITIONS = {
-  pending: ['accepted', 'rejected'],
-  accepted: ['confirmed'],
-  rejected: [],
-  confirmed: [],
-};
+import { caretakerService } from './caretakerService';
+import { studentService } from './studentService';
 
 export const BOOKING_STATUSES = [
   'pending',
   'accepted',
   'rejected',
-  'confirmed',
+  'cancelled',
+  'completed',
 ];
+
+export function normalizeBooking(booking) {
+  return {
+    ...booking,
+    status: booking.status.toLowerCase(),
+    caretakerName: booking.caretaker?.name ?? '',
+    studentName: booking.student?.name ?? '',
+    estimatedTotal: Number(booking.estimatedTotalPrice),
+    monthlyPrice: Number(booking.monthlyPrice),
+  };
+}
 
 export function getBookingStatusLabel(status) {
   return status.charAt(0).toUpperCase() + status.slice(1);
@@ -23,13 +29,15 @@ export function getBookingStatusVariant(status) {
     pending: 'warning',
     accepted: 'info',
     rejected: 'danger',
-    confirmed: 'success',
+    cancelled: 'neutral',
+    completed: 'success',
   };
   return variants[status] || 'neutral';
 }
 
 export function formatBookingDate(dateValue) {
-  const [year, month, day] = dateValue.split('-').map(Number);
+  if (!dateValue) return '';
+  const [year, month, day] = dateValue.slice(0, 10).split('-').map(Number);
   if (!year || !month || !day) return dateValue;
   return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -38,52 +46,41 @@ export function formatBookingDate(dateValue) {
   });
 }
 
-export function readBookingRequests() {
-  const stored = window.localStorage.getItem(BOOKINGS_STORAGE_KEY);
-  if (!stored) return [];
-
-  const bookings = JSON.parse(stored);
-  if (!Array.isArray(bookings)) {
-    throw new Error('Saved booking requests have an invalid format.');
-  }
-  return bookings;
+export async function getStudentBookings(params) {
+  const result = await studentService.getBookings(params);
+  return { ...result, bookings: result.bookings.map(normalizeBooking) };
 }
 
-export function createBookingRequest(details) {
-  const booking = {
-    ...details,
-    id: `booking-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    status: 'pending',
-    createdAt: new Date().toISOString(),
-  };
-  const bookings = readBookingRequests();
-  window.localStorage.setItem(
-    BOOKINGS_STORAGE_KEY,
-    JSON.stringify([booking, ...bookings]),
-  );
-  return booking;
+export async function getCaretakerBookings(params) {
+  const result = await caretakerService.getBookings(params);
+  return { ...result, bookings: result.bookings.map(normalizeBooking) };
 }
 
-export function updateBookingRequestStatus(id, nextStatus) {
-  const bookings = readBookingRequests();
-  const bookingIndex = bookings.findIndex((booking) => booking.id === id);
-  if (bookingIndex < 0) {
-    throw new Error('Booking request could not be found.');
-  }
+export async function createBookingRequest(details) {
+  const result = await studentService.createBooking({
+    caretakerId: details.caretakerId,
+    packageId: details.packageId,
+    durationMonths: details.durationMonths,
+    startDate: details.startDate,
+    ...(details.preferredDay && { preferredDay: details.preferredDay }),
+    ...(details.preferredSlot && { preferredSlot: details.preferredSlot }),
+  });
+  return normalizeBooking(result.booking);
+}
 
-  const booking = bookings[bookingIndex];
-  if (!STATUS_TRANSITIONS[booking.status]?.includes(nextStatus)) {
-    throw new Error(
-      `A booking cannot move from ${booking.status} to ${nextStatus}.`,
-    );
+export async function updateBookingRequestStatus(id, nextStatus) {
+  const status = nextStatus.toUpperCase();
+  let result;
+  if (status === 'ACCEPTED') {
+    result = await caretakerService.acceptBooking(id);
+  } else if (status === 'REJECTED') {
+    result = await caretakerService.rejectBooking(id);
+  } else if (status === 'CANCELLED') {
+    result = await studentService.cancelBooking(id);
+  } else if (status === 'COMPLETED') {
+    result = await caretakerService.completeBooking(id);
+  } else {
+    throw new Error(`Unsupported booking status: ${nextStatus}`);
   }
-
-  const updatedBookings = bookings.map((item) =>
-    item.id === id ? { ...item, status: nextStatus } : item,
-  );
-  window.localStorage.setItem(
-    BOOKINGS_STORAGE_KEY,
-    JSON.stringify(updatedBookings),
-  );
-  return updatedBookings;
+  return normalizeBooking(result.booking);
 }

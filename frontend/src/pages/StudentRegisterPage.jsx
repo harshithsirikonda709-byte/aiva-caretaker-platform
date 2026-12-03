@@ -12,12 +12,14 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, PasswordInput } from '../components';
 import { AuthLayout } from '../components/layout/AuthLayout';
+import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+\d\s()-]{10,15}$/;
 
 export function StudentRegisterPage() {
   const navigate = useNavigate();
+  const { registerStudent } = useAuth();
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -30,6 +32,8 @@ export function StudentRegisterPage() {
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -71,16 +75,33 @@ export function StudentRegisterPage() {
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
+    setSubmitError('');
     if (Object.keys(nextErrors).length > 0) return;
 
-    setSubmitted(true);
-    window.setTimeout(() => {
-      navigate('/student-dashboard');
-    }, 900);
+    setIsSubmitting(true);
+    try {
+      await registerStudent({
+        name: form.fullName,
+        email: form.email,
+        password: form.password,
+        phone: form.phone,
+        university: form.university,
+        college: form.university,
+        city: form.city,
+      });
+      setSubmitted(true);
+      navigate('/student-dashboard', { replace: true });
+    } catch (error) {
+      setSubmitError(
+        error.message || 'Unable to create your account. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -131,6 +152,11 @@ export function StudentRegisterPage() {
       {submitted && (
         <div className="auth-success-banner">
           Account created! Redirecting to your Student Dashboard...
+        </div>
+      )}
+      {submitError && (
+        <div className="auth-error-banner" role="alert">
+          {submitError}
         </div>
       )}
 
@@ -217,8 +243,15 @@ export function StudentRegisterPage() {
           )}
         </div>
 
-        <Button type="submit" variant="primary" size="lg" fullWidth icon={UserPlus}>
-          Create Student Account
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          icon={UserPlus}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Creating account...' : 'Create Student Account'}
         </Button>
       </form>
 

@@ -15,7 +15,7 @@
 
 .cc-shell__content {
   flex: 1;
-  padding: var(--space-6);
+  padding: var(--space-8) clamp(1.25rem, 3vw, 2.75rem);
 }
 
 .cc-shell__container {

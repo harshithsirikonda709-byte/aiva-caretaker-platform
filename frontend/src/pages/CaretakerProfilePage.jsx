@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Award,
@@ -20,33 +20,58 @@ import {
   Card,
   EmptyState,
 } from '../components';
-import { CARETAKERS_DIRECTORY } from '../data/caretakersDirectory';
+import { caretakerService } from '../services/caretakerService';
 import './CaretakerProfilePage.css';
 
 export function CaretakerProfilePage() {
   const { caretakerId } = useParams();
   const navigate = useNavigate();
+  const [caretaker, setCaretaker] = useState(null);
+  const [selectedDay, setSelectedDay] = useState('Mon');
+  const [selectedSlot, setSelectedSlot] = useState('');
+  const [selectedPackageId, setSelectedPackageId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  const caretaker = CARETAKERS_DIRECTORY.find((item) => item.id === caretakerId);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+    caretakerService
+      .getById(caretakerId)
+      .then(({ caretaker: result }) => {
+        if (!active) return;
+        setCaretaker(result);
+        const firstDay = result.weeklyAvailability.find((day) => day.slots.length);
+        setSelectedDay(firstDay?.day || result.weeklyAvailability[0]?.day || 'Mon');
+        setSelectedSlot(firstDay?.slots[0] || '');
+        setSelectedPackageId(
+          result.packages.find((item) => item.popular)?.id ||
+            result.packages[0]?.id ||
+            '',
+        );
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message || 'Unable to load this profile.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [caretakerId]);
 
-  const [selectedDay, setSelectedDay] = useState(
-    caretaker?.weeklyAvailability[0]?.day || 'Mon',
-  );
-  const [selectedSlot, setSelectedSlot] = useState(
-    caretaker?.weeklyAvailability[0]?.slots[0] || '',
-  );
-  const [selectedPackageId, setSelectedPackageId] = useState(
-    caretaker?.packages.find((p) => p.popular)?.id ||
-      caretaker?.packages[0]?.id ||
-      '',
-  );
+  if (loading) {
+    return <div className="page-section" role="status">Loading caretaker profile...</div>;
+  }
   if (!caretaker) {
     return (
       <div className="page-section">
         <EmptyState
           icon={ShieldCheck}
           title="Caretaker profile not found"
-          description="The caretaker profile you requested may have been moved or removed."
+          description={loadError || 'The caretaker profile may no longer be available.'}
           action={
             <Button
               variant="primary"

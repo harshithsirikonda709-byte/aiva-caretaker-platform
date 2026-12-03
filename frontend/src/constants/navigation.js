@@ -8,6 +8,7 @@ import {
   Pill,
   Search,
   Settings,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 
@@ -28,10 +29,10 @@ export const PRIMARY_NAV_ITEMS = [
   },
   {
     id: 'dashboard',
-    label: 'Care Overview',
+    label: 'Caretaker Dashboard',
     path: '/dashboard',
     icon: LayoutDashboard,
-    description: 'Daily care summary and team activity',
+    description: 'Students, bookings, availability, and reviews',
   },
   {
     id: 'recipients',
@@ -78,6 +79,13 @@ export const PRIMARY_NAV_ITEMS = [
 ];
 
 export const SECONDARY_NAV_ITEMS = [
+  {
+    id: 'admin',
+    label: 'Admin Dashboard',
+    path: '/admin',
+    icon: ShieldCheck,
+    description: 'Platform analytics, member management, and moderation',
+  },
   {
     id: 'settings',
     label: 'Settings',

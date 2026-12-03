@@ -5,8 +5,9 @@
   justify-content: space-between;
   gap: var(--space-5);
   padding: var(--space-6);
-  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
-  border: 1px solid var(--color-primary-100);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-left: 4px solid var(--color-primary-700);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xs);
 }
@@ -317,7 +318,7 @@
 .cp-pkg--selected {
   border-color: var(--color-primary-600);
   background-color: var(--color-primary-50);
-  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+  box-shadow: 0 0 0 2px rgba(47, 113, 87, 0.12);
 }
 
 .cp-pkg__top {
